@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>🏆 Top contributors</h1>
+<p class="muted">Ranked by total rating points across all events.</p>
+<br>
+
+{% for name, total, count, avg in leaders %}
+<div class="card">
+    <div class="row">
+        <div style="flex: 0 0 60px; min-width: 60px; font-size: 2rem; text-align: center;">
+            {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}#{{ loop.index }}{% endif %}
+        </div>
+        <div style="flex: 3;">
+            <h3>{{ name }}</h3>
+            <small class="muted">{{ count }} event{{ '' if count == 1 else 's' }} · average {{ avg }}</small>
+            <div style="background: rgba(255,255,255,0.08); border-radius: 999px; height: 8px; margin-top: 10px;">
+                <div style="width: {{ (total / best * 100)|round|int }}%; height: 8px; border-radius: 999px;
+                            background: linear-gradient(90deg, #b08a34, #ecd08a);"></div>
+            </div>
+        </div>
+        <div style="flex: 0 0 auto; text-align: right;">
+            <span class="badge">{{ total }} points</span>
+        </div>
+    </div>
+</div>
+{% else %}
+<p class="muted">No ratings yet.</p>
+{% endfor %}
+
+{% endblock %}

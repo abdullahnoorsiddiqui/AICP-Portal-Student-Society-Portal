@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>🏷️ Departments</h1>
+<p class="muted">Select a department to see its roles and members.</p>
+<br>
+
+<div class="grid two">
+    {% for dept_id, name, description, total in departments %}
+    <a class="card" href="/departments/{{ dept_id }}">
+        <h3>{{ name }}</h3>
+        <p>{{ description }}</p>
+        <br>
+        <span class="badge">{{ total }} member{{ '' if total == 1 else 's' }}</span>
+    </a>
+    {% endfor %}
+</div>
+
+{% endblock %}

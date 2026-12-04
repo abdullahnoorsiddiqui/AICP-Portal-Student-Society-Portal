@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block page_id %}login{% endblock %}
+{% block content %}
+
+<style>
+    .login-tabs { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; background: #EAE8E2; padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    .login-tabs a { background: transparent; color: var(--text-secondary); border: none; padding: 8px 18px; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600; text-decoration: none; transition: all 0.15s ease; }
+    .login-tabs a:hover { color: var(--navy-dark); background: rgba(255, 255, 255, 0.5); }
+    .login-tabs a.on { background: var(--surface); color: var(--navy-dark); box-shadow: var(--shadow-sm); }
+    .join-line { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; font-size: 0.875rem; }
+</style>
+
+<div data-auth-panel style="max-width: 440px; margin: 40px auto;">
+    <div style="text-align: center; margin-bottom: 24px;">
+        <div class="illo" tabindex="0" style="width: 56px; height: 56px; margin: 0 auto 14px;" aria-hidden="true">
+            <span class="illo-shadow"></span>
+            <img src="{{ url_for('static', filename='img/icons/role-' ~ (role if role in ['member','faculty','chairperson'] else 'member') ~ '.svg') }}" alt="" width="56" height="56">
+            <svg class="illo-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="25"></circle></svg>
+        </div>
+        <h1 style="font-size: 1.5rem; margin-bottom: 4px;">{{ info.title }}</h1>
+        <p class="muted" style="font-size: 0.875rem;">{{ info.note }}</p>
+    </div>
+
+    <div class="login-tabs">
+        {% for key, page in pages.items() %}
+            <a href="{{ url_for('login', role=key) }}" class="{{ 'on' if key == role }}">{{ key|capitalize }}</a>
+        {% endfor %}
+    </div>
+
+    <form class="card" method="post" action="{{ url_for('login', role=role) }}">
+        <label>{{ info.field }}</label>
+        <input type="text" name="ident" placeholder="{{ info.hint }}" required autofocus autocomplete="off">
+
+        <label>Password</label>
+        <input type="password" name="password" required autocomplete="new-password">
+
+        <button class="btn" type="submit" style="width: 100%; margin-top: 20px;">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                <polyline points="10 17 15 12 10 7"></polyline>
+                <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+            Log in
+        </button>
+    </form>
+
+    <div class="join-line">
+        <span class="muted">Not a member yet?</span>
+        <a class="btn small" href="{{ url_for('register') }}">Register now</a>
+    </div>
+</div>
+
+{% endblock %}

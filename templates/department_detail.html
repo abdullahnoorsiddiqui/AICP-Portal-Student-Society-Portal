@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block page_id %}departments{% endblock %}
+{% block content %}
+
+<div style="margin-bottom: 20px;">
+    <a href="/departments" style="font-size: 0.875rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px;">
+        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Back to all departments
+    </a>
+</div>
+
+<section class="hero">
+    <div class="eyebrow">
+        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+        <span>Department</span>
+    </div>
+    <h1>{{ dept[1] }}</h1>
+    <p>{{ dept[2] }}</p>
+</section>
+
+<h2>
+    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+        <line x1="7" y1="7" x2="7.01" y2="7"></line>
+    </svg>
+    Roles within this Department
+</h2>
+
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Role</th>
+                <th>Members</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for role_name, count in roles %}
+            <tr>
+                <td style="font-weight: 500;">{{ role_name }}</td>
+                <td>
+                    <span class="badge">{{ count }}</span>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2" class="muted" style="text-align: center; padding: 24px;">No roles defined yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>
+    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+    </svg>
+    Members
+</h2>
+
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Roll No.</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for name, role_name, roll_no in people %}
+            <tr>
+                <td style="font-weight: 500;">{{ name }}</td>
+                <td>{{ role_name }}</td>
+                <td><code style="font-size: 0.82rem; color: var(--text-muted);">{{ roll_no }}</code></td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="muted" style="text-align: center; padding: 24px;">No members in this department yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

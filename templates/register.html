@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block page_id %}register{% endblock %}
+{% block content %}
+
+<div data-auth-panel style="max-width: 780px; margin: 24px auto;">
+    <div style="text-align: center; margin-bottom: 28px;">
+        <div class="illo" tabindex="0" style="width: 56px; height: 56px; margin: 0 auto 14px;" aria-hidden="true">
+            <span class="illo-shadow"></span>
+            <img src="{{ url_for('static', filename='img/icons/join.svg') }}" alt="" width="56" height="56">
+            <svg class="illo-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="25"></circle></svg>
+        </div>
+        <h1 style="font-size: 1.65rem; margin-bottom: 6px;">Join the AICP Society</h1>
+        <p class="muted" style="font-size: 0.9rem; max-width: 520px; margin: 0 auto;">
+            Complete the form below to submit your membership application. A faculty member or the chairperson will review and respond. Once approved, you can log in with your roll number and chosen password.
+        </p>
+    </div>
+
+    <form class="card" method="post" action="/register">
+
+        <div class="form-section-title">Personal Information</div>
+        <div class="row">
+            <div>
+                <label>Full name *</label>
+                <input type="text" name="name" maxlength="100" value="{{ form.get('name', '') }}" required placeholder="Your full name">
+            </div>
+            <div>
+                <label>Roll number *</label>
+                <input type="text" name="roll_no" maxlength="20" placeholder="e.g. 25F-BSAI-105" value="{{ form.get('roll_no', '') }}" required>
+            </div>
+        </div>
+        <div class="row">
+            <div>
+                <label>Email address *</label>
+                <input type="email" name="email" maxlength="100" value="{{ form.get('email', '') }}" required placeholder="yourname@email.com">
+            </div>
+            <div>
+                <label>Phone number (optional)</label>
+                <input type="text" name="phone" maxlength="15" placeholder="03XXXXXXXXX" value="{{ form.get('phone', '') }}">
+            </div>
+        </div>
+        <div class="row">
+            <div>
+                <label>Batch *</label>
+                <input type="text" name="batch" maxlength="20" placeholder="e.g. 2025 or 25F" value="{{ form.get('batch', '') }}" required>
+            </div>
+            <div>
+                <label>Field of study *</label>
+                <input type="text" name="program" maxlength="60" placeholder="e.g. BS Artificial Intelligence" value="{{ form.get('program', '') }}" required>
+            </div>
+        </div>
+
+        <div class="form-section-title" style="margin-top: 28px;">Academic Interests &amp; Department</div>
+
+        <label>Department preference</label>
+        <select name="department_id">
+            <option value="">No preference — assign me later</option>
+            {% for dept_id, name in departments %}
+                <option value="{{ dept_id }}" {% if form.get('department_id', '') == dept_id|string %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Your areas of interest *</label>
+        <input type="text" name="interests" maxlength="255" placeholder="e.g. machine learning, data analysis, event management, design" value="{{ form.get('interests', '') }}" required>
+
+        <label>Why do you want to join, and how can you contribute? *</label>
+        <textarea name="contribution" rows="6" maxlength="1500" placeholder="Describe your skills, any relevant experience, and what you would like to contribute to the society." required>{{ form.get('contribution', '') }}</textarea>
+
+        <div class="form-section-title" style="margin-top: 28px;">Account Credentials</div>
+        <p class="muted" style="font-size: 0.85rem; margin-bottom: 14px;">You will use your roll number and the password you set here to log in after your application is approved.</p>
+
+        <div class="row">
+            <div>
+                <label>Password * (minimum 6 characters)</label>
+                <input type="password" name="password" minlength="6" autocomplete="new-password" required>
+            </div>
+            <div>
+                <label>Confirm password *</label>
+                <input type="password" name="confirm" minlength="6" autocomplete="new-password" required>
+            </div>
+        </div>
+
+        <button class="btn" type="submit" style="width: 100%; margin-top: 24px;">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            Submit Membership Application
+        </button>
+    </form>
+
+    <p class="muted" style="text-align: center; font-size: 0.875rem; margin-top: 16px;">
+        Already a member?
+        <a href="/login" style="color: var(--navy-primary); font-weight: 600;">Log in here</a>
+    </p>
+</div>
+
+{% endblock %}

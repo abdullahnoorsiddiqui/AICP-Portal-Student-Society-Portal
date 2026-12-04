@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+
+<p><a href="/members">← All members</a></p>
+<br>
+
+<section class="hero">
+    <div style="width: 84px; height: 84px; border-radius: 50%; margin-bottom: 18px; position: relative;
+                background: linear-gradient(135deg, #ecd08a, #b08a34); color: #14110a;
+                display: flex; align-items: center; justify-content: center;
+                font-family: 'Playfair Display', serif; font-size: 2.4rem; font-weight: 700;">
+        {{ info[0][0] }}
+    </div>
+    <h1>{{ info[0] }}</h1>
+    <p>{{ info[1] }} · {{ info[2] or "Leads all departments" }}</p>
+    <p style="margin-top: 8px; font-size: 0.95rem; opacity: 0.8;">
+        {{ info[5] }}
+        {% if info[3] %} · Joined {{ info[3].strftime('%d %b %Y') }}{% endif %}
+        {% if info[4] %} · {{ info[4] }}{% endif %}
+    </p>
+</section>
+
+<div class="grid three">
+    <div class="card stat"><span class="number">{{ stats.attended }}</span><span>Events attended</span></div>
+    <div class="card stat"><span class="number">{{ stats.average if stats.average is not none else '—' }}</span><span>Average rating</span></div>
+    <div class="card stat"><span class="number">{{ stats.points }}</span><span>Total points</span></div>
+</div>
+
+<h2>🏆 Achievements</h2>
+{% for title, date in achievements %}
+<div class="card">
+    <h3>{{ title }}</h3>
+    {% if date %}<small class="muted">{{ date.strftime('%d %b %Y') }}</small>{% endif %}
+</div>
+{% else %}
+<p class="muted">No achievements recorded yet.</p>
+{% endfor %}
+
+<h2>📜 Certifications</h2>
+{% for title, issued_by, date in certifications %}
+<div class="card">
+    <h3>{{ title }}</h3>
+    <small class="muted">
+        {{ issued_by or '' }}{% if date %} · {{ date.strftime('%d %b %Y') }}{% endif %}
+    </small>
+</div>
+{% else %}
+<p class="muted">No certifications recorded yet.</p>
+{% endfor %}
+
+<h2>📊 Attendance</h2>
+<table>
+    <tr><th>Event</th><th>Date</th><th>Status</th></tr>
+    {% for title, date, status in attendance %}
+    <tr>
+        <td>{{ title }}</td>
+        <td>{{ date.strftime('%d %b %Y') }}</td>
+        <td><span class="badge {{ 'approved' if status == 'present' else 'pending' if status == 'late' else 'rejected' }}">{{ status|capitalize }}</span></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3" class="muted">No attendance recorded yet.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>⭐ Contribution ratings</h2>
+<table>
+    <tr><th>Event</th><th>Score</th><th>Comment</th></tr>
+    {% for title, score, comment in ratings %}
+    <tr><td>{{ title }}</td><td>{{ score }} / 10</td><td>{{ comment or '' }}</td></tr>
+    {% else %}
+    <tr><td colspan="3" class="muted">No ratings yet.</td></tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

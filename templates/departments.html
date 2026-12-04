@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block page_id %}departments{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <h1 data-split="lines">Departments</h1>
+    <p>AICP DUET is organised into functional departments. Select a department to see its roles and members.</p>
+</div>
+
+<div class="grid two" data-reveal-stagger>
+    {% for dept_id, name, description, total in departments %}
+    <a class="card" href="/departments/{{ dept_id }}" data-tilt style="border-left: 3px solid var(--gold);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+            <div>
+                <h3>{{ name }}</h3>
+                <p style="margin-top: 6px; font-size: 0.9rem; color: var(--text-secondary);">{{ description }}</p>
+            </div>
+            <span class="illo" tabindex="0" style="width:36px;height:36px;flex-shrink:0;" aria-hidden="true">
+                <span class="illo-shadow"></span>
+                <img src="{{ url_for('static', filename='img/icons/departments.svg') }}" alt="" width="36" height="36">
+                <svg class="illo-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="25"></circle></svg>
+            </span>
+        </div>
+        <div style="margin-top: 14px;">
+            <span class="badge">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                {{ total }} member{% if total != 1 %}s{% endif %}
+            </span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+{% endblock %}

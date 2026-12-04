@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    .eyebrow { display: block; font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase;
+               color: var(--gold-light); margin-bottom: 14px; position: relative; }
+    .hero .subtitle { font-family: var(--serif); font-size: 1.5rem; color: #fff; margin-bottom: 14px; max-width: 640px; position: relative; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; position: relative; }
+    .hero-actions .btn { margin-top: 14px; }
+    .about p { color: #d4d8e0; font-size: 1.05rem; margin-bottom: 14px; }
+    .about p:last-child { margin-bottom: 0; }
+    .cta-card { text-align: center; padding: 40px 24px; }
+    .cta-card .btn { margin: 6px 6px 0; }
+</style>
+
+<section class="hero">
+    <span class="eyebrow">Dawood University of Engineering &amp; Technology · Karachi</span>
+    <h1>AICP (DUET Region)</h1>
+    <p class="subtitle">Artificial Intelligence Community of Pakistan</p>
+    <p>Build, innovate and lead in artificial intelligence with your campus community.</p>
+    <div class="hero-actions">
+        {% if current_user %}
+            <a class="btn" href="/home">Go to the portal</a>
+        {% else %}
+            <a class="btn" href="/register">Join the society</a>
+            <a class="btn ghost" href="/login">Log in</a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="grid three">
+    <div class="card stat"><span class="number">{{ stats.members }}</span><span>Members</span></div>
+    <div class="card stat"><span class="number">{{ stats.departments }}</span><span>Departments</span></div>
+    <div class="card stat"><span class="number">{{ stats.events }}</span><span>Upcoming events</span></div>
+</div>
+
+<h2>About us</h2>
+<div class="card about">
+    <p>The AICP-DUET Student Chapter is the official campus branch of the Artificial Intelligence Community of Pakistan at Dawood University of Engineering &amp; Technology (DUET) in Karachi. Operating under the Faculty of Information &amp; Computing Sciences, we bridge the gap between academic theory and real-world industry practice by empowering students to build, innovate, and lead in artificial intelligence.</p>
+    <p>Through hands-on technical workshops, expert speaker sessions, and national learning pathways spanning Python, machine learning, and generative AI, we equip future engineers and data scientists with the skills and network needed to thrive in Pakistan's growing tech ecosystem.</p>
+</div>
+
+<h2>What we do</h2>
+<div class="grid three">
+    <div class="card">
+        <h3>🛠️ Hands-on workshops</h3>
+        <p>Practical technical sessions where you build real projects instead of only reading about them.</p>
+    </div>
+    <div class="card">
+        <h3>🎤 Expert speaker sessions</h3>
+        <p>Industry professionals and academics share how AI is used in the real world and how to start a career in it.</p>
+    </div>
+    <div class="card">
+        <h3>🧭 Learning pathways</h3>
+        <p>National learning pathways spanning Python, machine learning and generative AI.</p>
+    </div>
+</div>
+
+{% if not current_user %}
+<div class="card cta-card">
+    <h3>Want to be part of it?</h3>
+    <p>Send us a membership request. A faculty member or the chairperson will review it.</p>
+    <a class="btn" href="/register">Register now</a>
+    <a class="btn ghost" href="/login">I am already a member</a>
+</div>
+{% endif %}
+
+{% endblock %}

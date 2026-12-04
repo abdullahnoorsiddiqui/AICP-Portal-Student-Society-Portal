@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% set is_chair = (kind == 'chairperson') %}
+{% set base_url = '/chairperson' if is_chair else '/faculty' %}
+{% set labels = {
+    'overview': 'Overview',
+    'queue': 'Volunteer requests (' ~ stats.queue ~ ')',
+    'join_requests': 'Join requests (' ~ stats.join ~ ')',
+    'event_approval': 'Event requests (' ~ stats.pending_events ~ ')',
+    'event': 'Add event' if is_chair else 'Request event',
+    'announce': 'Announce',
+    'attendance': 'Attendance',
+    'rating': 'Ratings',
+    'records': 'Achievements',
+    'member': 'Add member',
+    'emails': 'Email log'
+} %}
+{% if is_chair %}
+    {% set order = ['overview', 'queue', 'join_requests', 'event_approval', 'event', 'announce', 'attendance', 'rating', 'records', 'member', 'emails'] %}
+{% else %}
+    {% set order = ['overview', 'queue', 'join_requests', 'event', 'announce', 'attendance', 'rating', 'records', 'member'] %}
+{% endif %}
+
+<style>
+    .tabbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+    .tab {
+        background: rgba(255,255,255,0.06); color: #c3c9d4; border: 1px solid var(--line);
+        padding: 9px 16px; border-radius: 10px; font-family: inherit; font-size: 0.76rem;
+        font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; cursor: pointer;
+        transition: all 0.2s;
+    }
+    .tab:hover { color: var(--gold-light); border-color: rgba(212,175,95,0.5); }
+    .tab.on { background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+              color: #14110a; border-color: transparent; }
+    .panel { display: none; }
+    .bar { background: rgba(255,255,255,0.08); border-radius: 999px; height: 8px; }
+    .bar div { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #b08a34, #ecd08a); }
+    .top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .mailbody { white-space: pre-wrap; color: #d4d8e0; margin-top: 10px; font-size: 0.9rem; }
+    details summary { cursor: pointer; color: var(--gold-light); }
+</style>
+
+<div class="top-row">
+    <h1>{{ '🏛️ Chairperson dashboard' if is_chair else '🛠️ Faculty dashboard' }}</h1>
+    <a class="btn bad" href="/logout" style="margin-top: 0;">Log out</a>
+</div>
+
+<div class="tabbar">
+    {% for key in order %}
+        <button type="button" class="tab" data-tab="{{ key }}">{{ labels[key] }}</button>
+    {% endfor %}
+</div>
+
+<!-- ============ OVERVIEW ============ -->
+<div class="panel" id="panel-overview">
+    <div class="grid three">
+        <div class="card stat"><span class="number">{{ stats.members }}</span><span>Members</span></div>
+        <div class="card stat"><span class="number">{{ stats.events }}</span><span>Upcoming events</span></div>
+        <div class="card stat"><span class="number">{{ stats.queue }}</span><span>{{ 'Awaiting your decision' if is_chair else 'Requests to review' }}</span></div>
+        <div class="card stat"><span class="number">{{ stats.join }}</span><span>Join requests</span></div>
+        {% if is_chair %}
+        <div class="card stat"><span class="number">{{ stats.pending_events }}</span><span>Events awaiting approval</span></div>
+        {% endif %}
+    </div>
+
+    <h2>Members per department</h2>
+    <div class="card">
+        {% for name, count in dept_counts %}
+        <div style="margin-bottom: 14px;">
+            <div style="display: flex; justify-content: space-between;">
+                <span>{{ name }}</span><strong>{{ count }}</strong>
+            </div>
+            <div class="bar"><div style="width: {{ (count / max_dept * 100)|round|int }}%;"></div></div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h2>Attendance per event</h2>
+    <table>
+        <tr><th>Event</th><th>Status</th><th>People</th></tr>
+        {% for title, status, count in attendance_summary %}
+        <tr><td>{{ title }}</td><td>{{ status|capitalize }}</td><td>{{ count }}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">No attendance recorded yet.</td></tr>
+        {% endfor %}
+    </table>
+
+    <h2>Event fees</h2>
+    <table>
+        <tr><th>Event</th><th>Fee</th></tr>
+        {% for event_id, title, fee in events_all %}
+        <tr><td>{{ title }}</td><td>{{ 'Free' if fee == 0 else 'Rs ' ~ '{:,.0f}'.format(fee) }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+<!-- ============ VOLUNTEER QUEUE ============ -->
+<div class="panel" id="panel-queue">
+    {% if front %}
+    <p class="muted">
+        {{ stats.queue }} request(s) waiting. The oldest request is handled first.
+        {% if is_chair %}These were referred to you by faculty.{% else %}You can refer a request to the chairperson or ignore it. Only the chairperson can approve.{% endif %}
+    </p>
+    <br>
+    <div class="card">
+        <small class="muted">NEXT IN LINE</small>
+        <h3>{{ front[1] }} <span class="muted" style="font-size: 0.9rem;">({{ front[0] }})</span></h3>
+        <p>Event: {{ front[2] }}</p>
+        <p>Task: {{ front[3] }}</p>
+        {% if is_chair and front[5] %}<p>Referred by: {{ front[5] }}</p>{% endif %}
+        <form method="post" action="/staff/queue" class="actions">
+            <input type="hidden" name="roll_no" value="{{ front[0] }}">
+            <input type="hidden" name="event_id" value="{{ front[4] }}">
+            {% if is_chair %}
+                <button class="btn good" name="action" value="approve" type="submit">✅ Approve</button>
+                <button class="btn bad" name="action" value="reject" type="submit">❌ Reject</button>
+            {% else %}
+                <button class="btn good" name="action" value="refer" type="submit">📨 Refer to chairperson</button>
+                <button class="btn bad" name="action" value="ignore" type="submit">🚫 Ignore</button>
+            {% endif %}
+        </form>
+    </div>
+
+    <h2>Waiting behind</h2>
+    <table>
+        <tr><th>Name</th><th>Event</th><th>Task</th></tr>
+        {% for roll_no, name, title, task, event_id, referrer in waiting %}
+        <tr><td>{{ name }}</td><td>{{ title }}</td><td>{{ task }}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">Nobody else is waiting.</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="card"><p>No pending requests. 🎉</p></div>
+    {% endif %}
+</div>
+
+<!-- ============ JOIN REQUESTS (new students) ============ -->
+<div class="panel" id="panel-join_requests">
+    <p class="muted">Students who asked to join the society. Faculty and the chairperson can both approve or decline. Approving creates the member account, and the student logs in with the password they chose when registering.</p>
+    <br>
+    {% for r in join_requests %}
+    <div class="card">
+        <h3>{{ r[2] }} <span class="muted" style="font-size: 0.9rem;">({{ r[1] }})</span></h3>
+        <p><strong>Batch:</strong> {{ r[5] }} · <strong>Field:</strong> {{ r[6] }} · <strong>Wants to join:</strong> {{ r[7] or 'No preference' }}</p>
+        <p><strong>Interests:</strong> {{ r[9] }}</p>
+        <p style="white-space: pre-wrap;"><strong>Contribution:</strong> {{ r[10] }}</p>
+        <small class="muted">✉️ {{ r[3] }}{% if r[4] %} · 📞 {{ r[4] }}{% endif %} · Sent {{ r[11].strftime('%d %b %Y, %I:%M %p') }}</small>
+        <form method="post" action="/staff/join/{{ r[0] }}" class="actions" style="align-items: end; margin-top: 14px;">
+            <div style="flex: 1 1 260px;">
+                <label style="display:block; font-size:0.74rem; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); margin-bottom:6px;">Role if approved</label>
+                <select name="role_id" required>
+                    <option value="">— Choose a role —</option>
+                    {% for role_id, role_name, dept_name in roles_all %}
+                        <option value="{{ role_id }}" {% if team_roles.get(r[8]) == role_id %}selected{% endif %}>{{ role_name }} ({{ dept_name or 'no department' }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="btn good" name="action" value="approve" type="submit" style="margin-top: 0;">✅ Approve</button>
+            <button class="btn bad" name="action" value="reject" type="submit" formnovalidate style="margin-top: 0;">❌ Decline</button>
+        </form>
+    </div>
+    {% else %}
+    <div class="card"><p>No new join requests. 🎉</p></div>
+    {% endfor %}
+
+    {% if join_history %}
+    <h2>Recent decisions</h2>
+    <table>
+        <tr><th>Student</th><th>Decision</th><th>Decided by</th><th>When</th></tr>
+        {% for name, roll_no, status, by, when in join_history %}
+        <tr>
+            <td>{{ name }} <span class="muted">({{ roll_no }})</span></td>
+            <td><span class="badge {{ status }}">{{ status|capitalize }}</span></td>
+            <td>{{ by or '' }}</td>
+            <td>{{ when.strftime('%d %b %Y, %I:%M %p') if when else '' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+</div>
+
+<!-- ============ EVENT REQUESTS (chairperson only) ============ -->
+{% if is_chair %}
+<div class="panel" id="panel-event_approval">
+    {% for event_id, title, description, date, venue, fee, dept, creator in pending_events %}
+    <div class="card">
+        <h3>{{ title }}</h3>
+        <p>{{ description }}</p>
+        <small class="muted">
+            📅 {{ date.strftime('%d %b %Y, %I:%M %p') }} · 📍 {{ venue or 'Venue not set' }}
+            · {{ 'Free' if fee == 0 else 'Rs ' ~ '{:,.0f}'.format(fee) }}
+            {% if dept %} · Organised by {{ dept }}{% endif %}
+            {% if creator %} · Requested by {{ creator }}{% endif %}
+        </small>
+        <form method="post" action="/chairperson/event/{{ event_id }}" class="actions">
+            <button class="btn good" name="action" value="approve" type="submit">✅ Approve</button>
+            <button class="btn bad" name="action" value="reject" type="submit">❌ Reject</button>
+        </form>
+    </div>
+    {% else %}
+    <div class="card"><p>No events are waiting for approval. 🎉</p></div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ============ ADD / REQUEST EVENT ============ -->
+<div class="panel" id="panel-event">
+    {% if not is_chair %}
+    <p class="muted">New events are emailed to the chairperson (chairperson.AI@duet.com) and appear on the portal only after he approves them.</p>
+    <br>
+    {% endif %}
+    <form class="card" method="post" action="/staff/event">
+        <label>Event title</label>
+        <input type="text" name="title" required>
+        <label>Description</label>
+        <input type="text" name="description">
+        <div class="row">
+            <div><label>Date and time</label><input type="datetime-local" name="when" required></div>
+            <div><label>Venue</label><input type="text" name="venue"></div>
+        </div>
+        <div class="row">
+            <div><label>Fee (Rs, 0 if free)</label><input type="number" name="fee" min="0" step="1" value="0"></div>
+            <div>
+                <label>Organised by</label>
+                <select name="department_id">
+                    <option value="">Whole society</option>
+                    {% for dept_id, name in departments_all %}
+                        <option value="{{ dept_id }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <button class="btn" type="submit">{{ 'Add event' if is_chair else 'Send for approval' }}</button>
+    </form>
+
+    {% if not is_chair %}
+    <h2>Your event requests</h2>
+    <table>
+        <tr><th>Event</th><th>Date</th><th>Status</th></tr>
+        {% for title, date, status in my_events %}
+        <tr>
+            <td>{{ title }}</td>
+            <td>{{ date.strftime('%d %b %Y') }}</td>
+            <td><span class="badge {{ status }}">{{ status|capitalize }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">You have not requested any events yet.</td></tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+</div>
+
+<!-- ============ ANNOUNCE ============ -->
+<div class="panel" id="panel-announce">
+    <form class="card" method="post" action="/staff/announce">
+        <label>Title</label>
+        <input type="text" name="title" required>
+        <label>Message</label>
+        <textarea name="message" rows="5" required></textarea>
+        <button class="btn" type="submit">Post announcement</button>
+    </form>
+</div>
+
+<!-- ============ ATTENDANCE ============ -->
+<div class="panel" id="panel-attendance">
+    <form class="card" method="post" action="/staff/attendance">
+        <label>Member</label>
+        <select name="roll_no" required>
+            {% for roll_no, name in members_all %}<option value="{{ roll_no }}">{{ name }} ({{ roll_no }})</option>{% endfor %}
+        </select>
+        <label>Event</label>
+        <select name="event_id" required>
+            {% for event_id, title, fee in events_all %}<option value="{{ event_id }}">{{ title }}</option>{% endfor %}
+        </select>
+        <label>Status</label>
+        <select name="status">
+            <option value="present">Present</option>
+            <option value="late">Late</option>
+            <option value="absent">Absent</option>
+        </select>
+        <button class="btn" type="submit">Save attendance</button>
+    </form>
+</div>
+
+<!-- ============ RATINGS ============ -->
+<div class="panel" id="panel-rating">
+    <form class="card" method="post" action="/staff/rating">
+        <label>Member</label>
+        <select name="roll_no" required>
+            {% for roll_no, name in members_all %}<option value="{{ roll_no }}">{{ name }} ({{ roll_no }})</option>{% endfor %}
+        </select>
+        <label>Event</label>
+        <select name="event_id" required>
+            {% for event_id, title, fee in events_all %}<option value="{{ event_id }}">{{ title }}</option>{% endfor %}
+        </select>
+        <div class="row">
+            <div><label>Score (1 to 10)</label><input type="number" name="score" min="1" max="10" value="7" required></div>
+            <div><label>Comment (optional)</label><input type="text" name="comment"></div>
+        </div>
+        <button class="btn" type="submit">Save rating</button>
+    </form>
+</div>
+
+<!-- ============ ACHIEVEMENTS AND CERTIFICATIONS ============ -->
+<div class="panel" id="panel-records">
+    <form class="card" method="post" action="/staff/record">
+        <label>Type</label>
+        <select name="kind">
+            <option value="achievement">Achievement</option>
+            <option value="certification">Certification</option>
+        </select>
+        <label>Member</label>
+        <select name="roll_no" required>
+            {% for roll_no, name in members_all %}<option value="{{ roll_no }}">{{ name }} ({{ roll_no }})</option>{% endfor %}
+        </select>
+        <label>Title</label>
+        <input type="text" name="title" required>
+        <div class="row">
+            <div><label>Issued by (certifications only)</label><input type="text" name="issued_by"></div>
+            <div><label>Date</label><input type="date" name="date"></div>
+        </div>
+        <button class="btn" type="submit">Save</button>
+    </form>
+</div>
+
+<!-- ============ ADD MEMBER ============ -->
+<div class="panel" id="panel-member">
+    <form class="card" method="post" action="/staff/member">
+        <div class="row">
+            <div><label>Roll number</label><input type="text" name="roll_no" placeholder="e.g. 25F-BSAI-105" required></div>
+            <div><label>Name</label><input type="text" name="name" required></div>
+        </div>
+        <div class="row">
+            <div><label>Email (optional)</label><input type="email" name="email"></div>
+            <div><label>Phone (optional)</label><input type="text" name="phone"></div>
+        </div>
+        <label>Role</label>
+        <select name="role_id" required>
+            {% for role_id, role_name, dept_name in roles_all %}
+                <option value="{{ role_id }}">{{ role_name }} ({{ dept_name or 'no department' }})</option>
+            {% endfor %}
+        </select>
+        <label>Starting password (the member can log in with it)</label>
+        <input type="text" name="password" value="Welcome@123" minlength="6" required>
+        <button class="btn" type="submit">Add member</button>
+    </form>
+</div>
+
+<!-- ============ EMAIL LOG (chairperson only) ============ -->
+{% if is_chair %}
+<div class="panel" id="panel-emails">
+    <p class="muted">Every email the portal sends. "Logged only" means no mail server is set up, so the message was saved here instead of being delivered.</p>
+    <br>
+    {% for to_addr, subject, body, delivered, sent_at in emails %}
+    <div class="card">
+        <h3>{{ subject }}</h3>
+        <small class="muted">To {{ to_addr }} · {{ sent_at.strftime('%d %b %Y, %I:%M %p') }} ·
+            <span class="badge {{ 'approved' if delivered else 'pending' }}">{{ 'Sent' if delivered else 'Logged only' }}</span>
+        </small>
+        <details style="margin-top: 10px;">
+            <summary>Show message</summary>
+            <div class="mailbody">{{ body }}</div>
+        </details>
+    </div>
+    {% else %}
+    <div class="card"><p class="muted">No emails yet.</p></div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<script>
+    function show(name) {
+        document.querySelectorAll('.panel').forEach(function (p) {
+            p.style.display = (p.id === 'panel-' + name) ? 'block' : 'none';
+        });
+        document.querySelectorAll('.tab').forEach(function (t) {
+            t.classList.toggle('on', t.dataset.tab === name);
+        });
+    }
+    document.querySelectorAll('.tab').forEach(function (t) {
+        t.addEventListener('click', function () { show(t.dataset.tab); });
+    });
+    show("{{ tab }}");
+</script>
+
+{% endblock %}

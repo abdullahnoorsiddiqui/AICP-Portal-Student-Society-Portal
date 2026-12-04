@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    .login-tabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+    .login-tabs a {
+        background: rgba(255,255,255,0.06); color: #c3c9d4; border: 1px solid var(--line);
+        padding: 9px 16px; border-radius: 10px; font-size: 0.76rem; font-weight: 600;
+        letter-spacing: 1.2px; text-transform: uppercase; text-decoration: none; transition: all 0.2s;
+    }
+    .login-tabs a:hover { color: var(--gold-light); border-color: rgba(212,175,95,0.5); }
+    .login-tabs a.on { background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+                       color: #14110a; border-color: transparent; }
+    .join-line { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+</style>
+
+<div style="max-width: 460px; margin: 40px auto;">
+    <h1 style="text-align: center;">🔐 {{ info.title }}</h1>
+    <p class="muted" style="text-align: center; margin-bottom: 22px;">{{ info.note }}</p>
+
+    <div class="login-tabs">
+        {% for key, page in pages.items() %}
+            <a href="{{ url_for('login', role=key) }}" class="{{ 'on' if key == role }}">{{ key|capitalize }}</a>
+        {% endfor %}
+    </div>
+
+    <form class="card" method="post" action="{{ url_for('login', role=role) }}">
+        <label>{{ info.field }}</label>
+        <input type="text" name="ident" placeholder="{{ info.hint }}" required autofocus autocomplete="off">
+
+        <label>Password</label>
+        <input type="password" name="password" required autocomplete="new-password">
+
+        <button class="btn" type="submit" style="width: 100%;">Log in</button>
+    </form>
+
+    <div class="join-line">
+        <span class="muted">Not a member yet?</span>
+        <a class="btn small" href="{{ url_for('register') }}">Register now</a>
+    </div>
+</div>
+
+{% endblock %}

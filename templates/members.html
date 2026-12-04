@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block page_id %}members{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <h1 data-split="lines" style="display:flex;align-items:center;gap:12px;">
+        <span class="illo" tabindex="0" aria-hidden="true">
+            <span class="illo-shadow"></span>
+            <img src="{{ url_for('static', filename='img/icons/members.svg') }}" alt="" width="44" height="44">
+            <svg class="illo-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="25"></circle></svg>
+        </span>
+        Member Directory
+    </h1>
+    <p>Browse all active society members, filter by department, or search by name.</p>
+</div>
+
+<form class="card" method="get" action="/members" style="margin-bottom: 24px;">
+    <div class="row">
+        <div>
+            <label>Department</label>
+            <select name="dept">
+                <option value="All">All departments</option>
+                {% for d in departments %}
+                    <option value="{{ d }}" {% if d == dept %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>Search by name</label>
+            <input type="text" name="q" value="{{ q }}" placeholder="e.g. Ahmed, Sara...">
+        </div>
+        <div style="display: flex; align-items: flex-end;">
+            <button class="btn" type="submit" style="margin-top: 0; width: 100%;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                Filter
+            </button>
+        </div>
+    </div>
+</form>
+
+<p class="muted" style="margin-bottom: 14px; font-size: 0.875rem;">
+    {{ members|length }} member{% if members|length != 1 %}s{% endif %} found
+    &mdash; click a name to view their profile
+</p>
+
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Roll No.</th>
+                <th>Full Name</th>
+                <th>Role</th>
+                <th>Department</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for roll_no, name, role_name, dept_name in members %}
+            <tr data-reveal>
+                <td><code style="font-size: 0.82rem; color: var(--text-muted);">{{ roll_no }}</code></td>
+                <td>
+                    <a href="/profile/{{ roll_no }}" style="font-weight: 500; color: var(--navy-primary);">{{ name }}</a>
+                </td>
+                <td>{{ role_name }}</td>
+                <td>
+                    <span class="badge">{{ dept_name or "No department" }}</span>
+                </td>
+            </tr>
+            {% endfor %}
+            {% if members|length == 0 %}
+            <tr>
+                <td colspan="4" class="muted" style="text-align: center; padding: 32px;">No members match your search criteria.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<h2 style="margin-top: 32px;">
+    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    Look Up by Roll Number
+</h2>
+
+<form class="card" method="get" action="/members" style="max-width: 540px;">
+    <label>Roll number</label>
+    <input type="text" name="roll" value="{{ roll }}" placeholder="e.g. 25F-BSAI-105">
+    <button class="btn" type="submit">Find Member</button>
+</form>
+
+{% if roll %}
+    {% if lookup %}
+        <a class="card" href="/profile/{{ lookup[0] }}" style="max-width: 540px; display: block;">
+            <h3>{{ lookup[1] }}</h3>
+            <p>{{ lookup[2] }} &middot; {{ lookup[3] or "No department" }}</p>
+            <small class="muted">{{ lookup[0] }}</small>
+        </a>
+    {% else %}
+        <div class="flash error">
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>No member found with roll number <strong>{{ roll }}</strong>.</span>
+        </div>
+    {% endif %}
+{% endif %}
+
+{% endblock %}

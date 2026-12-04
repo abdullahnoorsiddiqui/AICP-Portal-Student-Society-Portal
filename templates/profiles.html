@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block page_id %}profile{% endblock %}
+{% block content %}
+
+<div style="margin-bottom: 20px;">
+    <a href="/members" style="font-size: 0.875rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px;">
+        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Back to all members
+    </a>
+</div>
+
+<section class="hero" data-reveal style="display: flex; align-items: flex-start; gap: 24px; flex-wrap: wrap;">
+    <div>
+        <div class="profile-avatar" aria-hidden="true">{{ info[0][0] }}</div>
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+        <h1 data-split="lines" style="color: #FFFFFF; font-size: 2rem; margin-bottom: 6px;">{{ info[0] }}</h1>
+        <p style="color: #E2E8F0; font-size: 1.05rem; margin-bottom: 8px;">
+            {{ info[1] }} &middot; {{ info[2] or "Leads all departments" }}
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;">
+            <span class="badge gold">{{ info[5] }}</span>
+            {% if info[3] %}
+                <span class="badge" style="background: rgba(255,255,255,0.1); color: #E2E8F0; border-color: rgba(255,255,255,0.2);">
+                    Joined {{ info[3].strftime('%d %b %Y') }}
+                </span>
+            {% endif %}
+            {% if info[4] %}
+                <span class="badge" style="background: rgba(255,255,255,0.1); color: #E2E8F0; border-color: rgba(255,255,255,0.2);">
+                    {{ info[4] }}
+                </span>
+            {% endif %}
+        </div>
+        {% if stats.points is not none %}
+        {% set xp_pct = [100, (stats.points * 5)]|min %}
+        {% set rank_label = 'Lead' if xp_pct >= 80 else 'Core' if xp_pct >= 50 else 'Contributor' if xp_pct >= 25 else 'Associate' %}
+        <div class="xp-wrap">
+            <div class="xp-header">
+                <span>RANK // {{ rank_label|upper }}</span>
+                <span>{{ stats.points }} PTS</span>
+            </div>
+            <div class="xp-track" aria-hidden="true">
+                <div class="xp-fill" data-xp="{{ xp_pct }}"></div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<div class="grid three" data-reveal-stagger>
+    <div class="card stat">
+        <span class="number hud-mono" data-count="{{ stats.attended }}">{{ stats.attended }}</span>
+        <span>Events Attended</span>
+    </div>
+    <div class="card stat">
+        <span class="number hud-mono">{{ stats.average if stats.average is not none else '—' }}</span>
+        <span>Average Rating</span>
+    </div>
+    <div class="card stat">
+        <span class="number hud-mono" data-count="{{ stats.points }}">{{ stats.points }}</span>
+        <span>Total Points</span>
+    </div>
+</div>
+
+<h2>
+    <span class="illo" tabindex="0" aria-hidden="true">
+        <span class="illo-shadow"></span>
+        <img src="{{ url_for('static', filename='img/icons/rank.svg') }}" alt="" width="44" height="44">
+        <svg class="illo-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="25"></circle></svg>
+    </span>
+    Achievements
+</h2>
+
+{% for title, date in achievements %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+    <h3 style="margin-bottom: 0; font-size: 1rem;">{{ title }}</h3>
+    {% if date %}
+        <small class="muted">{{ date.strftime('%d %b %Y') }}</small>
+    {% endif %}
+</div>
+{% else %}
+<p class="muted" style="margin-bottom: 20px;">No achievements recorded yet.</p>
+{% endfor %}
+
+<h2>
+    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="9" y1="15" x2="15" y2="15"></line>
+    </svg>
+    Certifications
+</h2>
+
+{% for title, issued_by, date in certifications %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+    <div>
+        <h3 style="margin-bottom: 2px; font-size: 1rem;">{{ title }}</h3>
+        <small class="muted">{{ issued_by or '' }}{% if date %} &middot; {{ date.strftime('%d %b %Y') }}{% endif %}</small>
+    </div>
+    <span class="badge gold">Certificate</span>
+</div>
+{% else %}
+<p class="muted" style="margin-bottom: 20px;">No certifications recorded yet.</p>
+{% endfor %}
+
+<h2>
+    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+    </svg>
+    Attendance Record
+</h2>
+
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for title, date, status in attendance %}
+            <tr>
+                <td>{{ title }}</td>
+                <td>{{ date.strftime('%d %b %Y') }}</td>
+                <td>
+                    <span class="badge {{ 'approved' if status == 'present' else 'pending' if status == 'late' else 'rejected' }}">
+                        {{ status|capitalize }}
+                    </span>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="muted" style="text-align: center; padding: 24px;">No attendance recorded yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>
+    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+    </svg>
+    Contribution Ratings
+</h2>
+
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Score</th>
+                <th>Comment</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for title, score, comment in ratings %}
+            <tr>
+                <td>{{ title }}</td>
+                <td>
+                    <span class="badge {{ 'approved' if score >= 7 else 'pending' if score >= 5 else 'rejected' }}">
+                        {{ score }} / 10
+                    </span>
+                </td>
+                <td style="color: var(--text-secondary);">{{ comment or '—' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="muted" style="text-align: center; padding: 24px;">No ratings yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>👥 Members</h1>
+
+<form class="card" method="get" action="/members">
+    <div class="row">
+        <div>
+            <label>Department</label>
+            <select name="dept">
+                <option value="All">All</option>
+                {% for d in departments %}
+                    <option value="{{ d }}" {% if d == dept %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>Search by name</label>
+            <input type="text" name="q" value="{{ q }}" placeholder="e.g. Saad">
+        </div>
+    </div>
+    <button class="btn" type="submit">Filter</button>
+</form>
+
+<p class="muted">{{ members|length }} member(s) found · click a name to open the profile</p>
+<table>
+    <tr><th>Roll no</th><th>Name</th><th>Role</th><th>Department</th></tr>
+    {% for roll_no, name, role_name, dept_name in members %}
+    <tr>
+        <td>{{ roll_no }}</td>
+        <td><a href="/profile/{{ roll_no }}">{{ name }}</a></td>
+        <td>{{ role_name }}</td>
+        <td><span class="badge">{{ dept_name or "No department" }}</span></td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>🔎 Look up a roll number</h2>
+<form class="card" method="get" action="/members">
+    <label>Roll number</label>
+    <input type="text" name="roll" value="{{ roll }}" placeholder="e.g. 25F-BSAI-105">
+    <button class="btn" type="submit">Find</button>
+</form>
+
+{% if roll %}
+    {% if lookup %}
+        <a class="card" href="/profile/{{ lookup[0] }}">
+            <h3>{{ lookup[1] }}</h3>
+            <p>{{ lookup[2] }} · {{ lookup[3] or "No department" }}</p>
+        </a>
+    {% else %}
+        <div class="flash error">No member with that roll number.</div>
+    {% endif %}
+{% endif %}
+
+{% endblock %}

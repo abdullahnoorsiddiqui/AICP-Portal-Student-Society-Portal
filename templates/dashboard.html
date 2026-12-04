@@ -1,0 +1,588 @@
+{% extends "base.html" %}
+{% block page_id %}dashboard{% endblock %}
+{% block content %}
+
+{% set is_chair = (kind == 'chairperson') %}
+{% set base_url = '/chairperson' if is_chair else '/faculty' %}
+{% set labels = {
+    'overview': 'Overview',
+    'queue': 'Volunteer queue (' ~ stats.queue ~ ')',
+    'join_requests': 'Join requests (' ~ stats.join ~ ')',
+    'event_approval': 'Event requests (' ~ stats.pending_events ~ ')',
+    'event': 'Add event' if is_chair else 'Request event',
+    'announce': 'Announcements',
+    'attendance': 'Attendance',
+    'rating': 'Ratings',
+    'records': 'Achievements',
+    'member': 'Add member',
+    'emails': 'Email log'
+} %}
+{% if is_chair %}
+    {% set order = ['overview', 'queue', 'join_requests', 'event_approval', 'event', 'announce', 'attendance', 'rating', 'records', 'member', 'emails'] %}
+{% else %}
+    {% set order = ['overview', 'queue', 'join_requests', 'event', 'announce', 'attendance', 'rating', 'records', 'member'] %}
+{% endif %}
+
+<div class="dashboard-top">
+    <div>
+        <h1 style="margin-bottom: 4px;">{{ 'Chairperson Dashboard' if is_chair else 'Faculty Dashboard' }}</h1>
+        <p class="muted" style="font-size: 0.875rem;">{{ 'Manage the society, approve volunteers, events and membership applications.' if is_chair else 'Review volunteer requests, manage member records and post events.' }}</p>
+    </div>
+    <a class="btn bad" href="/logout" style="margin-top: 0;">
+        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        Log out
+    </a>
+</div>
+
+<div class="tabbar" role="tablist">
+    {% for key in order %}
+        <button type="button" class="tab" role="tab" data-tab="{{ key }}" aria-selected="false">{{ labels[key] }}</button>
+    {% endfor %}
+</div>
+
+<!-- ============ OVERVIEW ============ -->
+<div class="panel" id="panel-overview">
+    <div class="grid three">
+        <div class="card stat">
+            <span class="number">{{ stats.members }}</span>
+            <span>Total Members</span>
+        </div>
+        <div class="card stat">
+            <span class="number">{{ stats.events }}</span>
+            <span>Upcoming Events</span>
+        </div>
+        <div class="card stat">
+            <span class="number">{{ stats.queue }}</span>
+            <span>{{ 'Awaiting your decision' if is_chair else 'Requests to review' }}</span>
+        </div>
+        <div class="card stat">
+            <span class="number">{{ stats.join }}</span>
+            <span>Join Requests</span>
+        </div>
+        {% if is_chair %}
+        <div class="card stat">
+            <span class="number">{{ stats.pending_events }}</span>
+            <span>Events Awaiting Approval</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <h2>
+        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+        Members per Department
+    </h2>
+    <div class="card">
+        {% for name, count in dept_counts %}
+        <div style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <span style="font-size: 0.9rem; font-weight: 500;">{{ name }}</span>
+                <strong style="font-size: 0.9rem;">{{ count }}</strong>
+            </div>
+            <div class="bar" aria-hidden="true">
+                <div style="width: {{ (count / max_dept * 100)|round|int }}%;"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h2>
+        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        Attendance Summary
+    </h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr><th>Event</th><th>Status</th><th>Count</th></tr>
+            </thead>
+            <tbody>
+                {% for title, status, count in attendance_summary %}
+                <tr>
+                    <td>{{ title }}</td>
+                    <td><span class="badge {{ 'approved' if status == 'present' else 'pending' if status == 'late' else 'rejected' }}">{{ status|capitalize }}</span></td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="muted" style="text-align:center;padding:24px;">No attendance recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h2>
+        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+        Event Fees
+    </h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr><th>Event</th><th>Fee</th></tr>
+            </thead>
+            <tbody>
+                {% for event_id, title, fee in events_all %}
+                <tr>
+                    <td>{{ title }}</td>
+                    <td>{{ 'Free' if fee == 0 else 'Rs ' ~ '{:,.0f}'.format(fee) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ============ VOLUNTEER QUEUE ============ -->
+<div class="panel" id="panel-queue">
+    {% if front %}
+    <p class="muted" style="margin-bottom: 20px; font-size: 0.875rem;">
+        {{ stats.queue }} request(s) waiting. The oldest request is handled first.
+        {% if is_chair %}These were referred to you by faculty.{% else %}You can refer a request to the chairperson or ignore it. Only the chairperson can approve.{% endif %}
+    </p>
+
+    <div class="card" style="border-left: 3px solid var(--gold);">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span class="badge gold">Next in line</span>
+        </div>
+        <h3>{{ front[1] }} <span class="muted" style="font-size: 0.875rem; font-weight: 400;">({{ front[0] }})</span></h3>
+        <p style="margin-top: 6px; color: var(--text-secondary); font-size: 0.9rem;">
+            <strong>Event:</strong> {{ front[2] }}<br>
+            <strong>Task:</strong> {{ front[3] }}
+        </p>
+        {% if is_chair and front[5] %}
+            <p style="margin-top: 6px; font-size: 0.875rem; color: var(--text-muted);">Referred by: {{ front[5] }}</p>
+        {% endif %}
+        <form method="post" action="/staff/queue" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
+            <input type="hidden" name="roll_no" value="{{ front[0] }}">
+            <input type="hidden" name="event_id" value="{{ front[4] }}">
+            {% if is_chair %}
+                <button class="btn good" name="action" value="approve" type="submit" style="margin-top: 0;">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    Approve
+                </button>
+                <button class="btn bad" name="action" value="reject" type="submit" style="margin-top: 0;">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    Reject
+                </button>
+            {% else %}
+                <button class="btn" name="action" value="refer" type="submit" style="margin-top: 0;">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    Refer to chairperson
+                </button>
+                <button class="btn bad" name="action" value="ignore" type="submit" style="margin-top: 0;">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    Ignore
+                </button>
+            {% endif %}
+        </form>
+    </div>
+
+    <h2>Waiting behind</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Event</th><th>Task</th></tr>
+            </thead>
+            <tbody>
+                {% for roll_no, name, title, task, event_id, referrer in waiting %}
+                <tr><td>{{ name }}</td><td>{{ title }}</td><td>{{ task }}</td></tr>
+                {% else %}
+                <tr><td colspan="3" class="muted" style="text-align:center;padding:24px;">Nobody else is in the queue.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 40px; color: var(--text-muted);">
+        <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24" style="display:block;margin:0 auto 10px;opacity:0.4;" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <p>No pending volunteer requests in the queue.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ============ JOIN REQUESTS ============ -->
+<div class="panel" id="panel-join_requests">
+    <p class="muted" style="margin-bottom: 20px; font-size: 0.875rem;">Students who submitted membership applications. Approving creates their portal account using the password they chose during registration.</p>
+
+    {% for r in join_requests %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+            <h3>{{ r[2] }} <span class="muted" style="font-size: 0.875rem; font-weight: 400;">({{ r[1] }})</span></h3>
+            <small class="muted">{{ r[11].strftime('%d %b %Y, %I:%M %p') }}</small>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; font-size: 0.875rem; margin-bottom: 10px; color: var(--text-secondary);">
+            <span><strong style="color: var(--text-primary);">Batch:</strong> {{ r[5] }}</span>
+            <span><strong style="color: var(--text-primary);">Program:</strong> {{ r[6] }}</span>
+            <span><strong style="color: var(--text-primary);">Dept. preference:</strong> {{ r[7] or 'No preference' }}</span>
+            <span><strong style="color: var(--text-primary);">Email:</strong> {{ r[3] }}</span>
+            {% if r[4] %}<span><strong style="color: var(--text-primary);">Phone:</strong> {{ r[4] }}</span>{% endif %}
+        </div>
+        <p style="font-size: 0.875rem; margin-bottom: 6px;"><strong>Interests:</strong> <span style="color: var(--text-secondary);">{{ r[9] }}</span></p>
+        <details style="font-size: 0.875rem; margin-bottom: 14px;">
+            <summary>Show contribution statement</summary>
+            <p style="white-space: pre-wrap; padding: 10px 0; color: var(--text-secondary);">{{ r[10] }}</p>
+        </details>
+        <form method="post" action="/staff/join/{{ r[0] }}" style="display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;">
+            <div style="flex: 1 1 260px;">
+                <label style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:6px;color:var(--text-primary);">Role if approved</label>
+                <select name="role_id" required>
+                    <option value="">— Choose a role —</option>
+                    {% for role_id, role_name, dept_name in roles_all %}
+                        <option value="{{ role_id }}" {% if team_roles.get(r[8]) == role_id %}selected{% endif %}>{{ role_name }} ({{ dept_name or 'no department' }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="btn good" name="action" value="approve" type="submit" style="margin-top: 0;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                Approve
+            </button>
+            <button class="btn bad" name="action" value="reject" type="submit" formnovalidate style="margin-top: 0;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                Decline
+            </button>
+        </form>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 40px; color: var(--text-muted);">
+        <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24" style="display:block;margin:0 auto 10px;opacity:0.4;" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <p>No new join requests pending.</p>
+    </div>
+    {% endfor %}
+
+    {% if join_history %}
+    <h2>Recent Decisions</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr><th>Student</th><th>Decision</th><th>Decided by</th><th>When</th></tr>
+            </thead>
+            <tbody>
+                {% for name, roll_no, status, by, when in join_history %}
+                <tr>
+                    <td>{{ name }} <span class="muted" style="font-size: 0.8rem;">({{ roll_no }})</span></td>
+                    <td><span class="badge {{ status }}">{{ status|capitalize }}</span></td>
+                    <td>{{ by or '' }}</td>
+                    <td>{{ when.strftime('%d %b %Y, %I:%M %p') if when else '' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ============ EVENT APPROVAL (chairperson only) ============ -->
+{% if is_chair %}
+<div class="panel" id="panel-event_approval">
+    {% for event_id, title, description, date, venue, fee, dept, creator in pending_events %}
+    <div class="card">
+        <h3>{{ title }}</h3>
+        {% if description %}
+            <p style="margin: 6px 0 10px; color: var(--text-secondary);">{{ description }}</p>
+        {% endif %}
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+            <span>{{ date.strftime('%d %b %Y, %I:%M %p') }}</span>
+            <span>{{ venue or 'Venue not set' }}</span>
+            <span>{{ 'Free' if fee == 0 else 'Rs ' ~ '{:,.0f}'.format(fee) }}</span>
+            {% if dept %}<span>{{ dept }}</span>{% endif %}
+            {% if creator %}<span>Requested by {{ creator }}</span>{% endif %}
+        </div>
+        <form method="post" action="/chairperson/event/{{ event_id }}" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn good" name="action" value="approve" type="submit" style="margin-top: 0;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                Approve
+            </button>
+            <button class="btn bad" name="action" value="reject" type="submit" style="margin-top: 0;">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                Reject
+            </button>
+        </form>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 40px; color: var(--text-muted);">
+        <p>No events are awaiting approval.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ============ ADD / REQUEST EVENT ============ -->
+<div class="panel" id="panel-event">
+    {% if not is_chair %}
+    <div class="flash" style="background-color: var(--status-info-bg); color: var(--status-info-text); border-color: var(--status-info-border);">
+        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <span>New event requests are emailed to the chairperson and appear on the portal only after approval.</span>
+    </div>
+    {% endif %}
+    <form class="card" method="post" action="/staff/event">
+        <label>Event title</label>
+        <input type="text" name="title" required placeholder="e.g. Machine Learning Workshop 2026">
+
+        <label>Description</label>
+        <input type="text" name="description" placeholder="Brief description of the event">
+
+        <div class="row">
+            <div>
+                <label>Date and time</label>
+                <input type="datetime-local" name="when" required>
+            </div>
+            <div>
+                <label>Venue</label>
+                <input type="text" name="venue" placeholder="e.g. Main Auditorium, DUET">
+            </div>
+        </div>
+        <div class="row">
+            <div>
+                <label>Fee (Rs &mdash; enter 0 if free)</label>
+                <input type="number" name="fee" min="0" step="1" value="0">
+            </div>
+            <div>
+                <label>Organised by</label>
+                <select name="department_id">
+                    <option value="">Whole society</option>
+                    {% for dept_id, name in departments_all %}
+                        <option value="{{ dept_id }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <button class="btn" type="submit">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            {{ 'Add event' if is_chair else 'Send for approval' }}
+        </button>
+    </form>
+
+    {% if not is_chair %}
+    <h2>Your Event Requests</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr><th>Event</th><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for title, date, status in my_events %}
+                <tr>
+                    <td>{{ title }}</td>
+                    <td>{{ date.strftime('%d %b %Y') }}</td>
+                    <td><span class="badge {{ status }}">{{ status|capitalize }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="muted" style="text-align:center;padding:24px;">You have not requested any events yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ============ ANNOUNCE ============ -->
+<div class="panel" id="panel-announce">
+    <form class="card" method="post" action="/staff/announce">
+        <label>Announcement title</label>
+        <input type="text" name="title" required placeholder="e.g. Important: Upcoming workshop registration">
+
+        <label>Message</label>
+        <textarea name="message" rows="6" required placeholder="Write your announcement here. It will be visible to all logged-in members on the Home page."></textarea>
+
+        <button class="btn" type="submit">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            Post announcement
+        </button>
+    </form>
+</div>
+
+<!-- ============ ATTENDANCE ============ -->
+<div class="panel" id="panel-attendance">
+    <form class="card" method="post" action="/staff/attendance">
+        <label>Member</label>
+        <select name="roll_no" required>
+            {% for roll_no, name in members_all %}
+                <option value="{{ roll_no }}">{{ name }} ({{ roll_no }})</option>
+            {% endfor %}
+        </select>
+
+        <label>Event</label>
+        <select name="event_id" required>
+            {% for event_id, title, fee in events_all %}
+                <option value="{{ event_id }}">{{ title }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Attendance status</label>
+        <select name="status">
+            <option value="present">Present</option>
+            <option value="late">Late</option>
+            <option value="absent">Absent</option>
+        </select>
+
+        <button class="btn" type="submit">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            Save attendance
+        </button>
+    </form>
+</div>
+
+<!-- ============ RATINGS ============ -->
+<div class="panel" id="panel-rating">
+    <form class="card" method="post" action="/staff/rating">
+        <label>Member</label>
+        <select name="roll_no" required>
+            {% for roll_no, name in members_all %}
+                <option value="{{ roll_no }}">{{ name }} ({{ roll_no }})</option>
+            {% endfor %}
+        </select>
+
+        <label>Event</label>
+        <select name="event_id" required>
+            {% for event_id, title, fee in events_all %}
+                <option value="{{ event_id }}">{{ title }}</option>
+            {% endfor %}
+        </select>
+
+        <div class="row">
+            <div>
+                <label>Score (1&ndash;10)</label>
+                <input type="number" name="score" min="1" max="10" value="7" required>
+            </div>
+            <div>
+                <label>Comment (optional)</label>
+                <input type="text" name="comment" placeholder="Brief observation...">
+            </div>
+        </div>
+
+        <button class="btn" type="submit">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            Save rating
+        </button>
+    </form>
+</div>
+
+<!-- ============ ACHIEVEMENTS AND CERTIFICATIONS ============ -->
+<div class="panel" id="panel-records">
+    <form class="card" method="post" action="/staff/record">
+        <label>Record type</label>
+        <select name="kind">
+            <option value="achievement">Achievement</option>
+            <option value="certification">Certification</option>
+        </select>
+
+        <label>Member</label>
+        <select name="roll_no" required>
+            {% for roll_no, name in members_all %}
+                <option value="{{ roll_no }}">{{ name }} ({{ roll_no }})</option>
+            {% endfor %}
+        </select>
+
+        <label>Title</label>
+        <input type="text" name="title" required placeholder="e.g. First Place — ML Hackathon">
+
+        <div class="row">
+            <div>
+                <label>Issued by (certifications only)</label>
+                <input type="text" name="issued_by" placeholder="e.g. Coursera, DeepLearning.AI">
+            </div>
+            <div>
+                <label>Date</label>
+                <input type="date" name="date">
+            </div>
+        </div>
+
+        <button class="btn" type="submit">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            Save record
+        </button>
+    </form>
+</div>
+
+<!-- ============ ADD MEMBER ============ -->
+<div class="panel" id="panel-member">
+    <form class="card" method="post" action="/staff/member">
+        <div class="row">
+            <div>
+                <label>Roll number</label>
+                <input type="text" name="roll_no" placeholder="e.g. 25F-BSAI-105" required>
+            </div>
+            <div>
+                <label>Full name</label>
+                <input type="text" name="name" required placeholder="Student's full name">
+            </div>
+        </div>
+        <div class="row">
+            <div>
+                <label>Email (optional)</label>
+                <input type="email" name="email" placeholder="student@email.com">
+            </div>
+            <div>
+                <label>Phone (optional)</label>
+                <input type="text" name="phone" placeholder="03XXXXXXXXX">
+            </div>
+        </div>
+
+        <label>Assign role</label>
+        <select name="role_id" required>
+            {% for role_id, role_name, dept_name in roles_all %}
+                <option value="{{ role_id }}">{{ role_name }} ({{ dept_name or 'no department' }})</option>
+            {% endfor %}
+        </select>
+
+        <label>Starting password (member logs in with this)</label>
+        <input type="text" name="password" value="Welcome@123" minlength="6" required>
+
+        <button class="btn" type="submit">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Add member
+        </button>
+    </form>
+</div>
+
+<!-- ============ EMAIL LOG (chairperson only) ============ -->
+{% if is_chair %}
+<div class="panel" id="panel-emails">
+    <p class="muted" style="margin-bottom: 20px; font-size: 0.875rem;">Every email the portal sends. "Logged only" means no mail server is configured — the message was saved here but not delivered.</p>
+
+    {% for to_addr, subject, body, delivered, sent_at in emails %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px;">
+            <h3 style="font-size: 1rem; margin-bottom: 0;">{{ subject }}</h3>
+            <span class="badge {{ 'approved' if delivered else 'pending' }}">{{ 'Sent' if delivered else 'Logged only' }}</span>
+        </div>
+        <small class="muted">To: {{ to_addr }} &middot; {{ sent_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+        <details style="margin-top: 10px;">
+            <summary>Show message body</summary>
+            <div class="mailbody">{{ body }}</div>
+        </details>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 40px; color: var(--text-muted);">
+        <p>No emails in the log yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<script>
+    function show(name) {
+        document.querySelectorAll('.panel').forEach(function (p) {
+            p.style.display = (p.id === 'panel-' + name) ? 'block' : 'none';
+        });
+        document.querySelectorAll('.tab').forEach(function (t) {
+            t.classList.toggle('on', t.dataset.tab === name);
+            t.setAttribute('aria-selected', t.dataset.tab === name ? 'true' : 'false');
+        });
+    }
+    document.querySelectorAll('.tab').forEach(function (t) {
+        t.addEventListener('click', function () { show(t.dataset.tab); });
+    });
+    show("{{ tab }}");
+</script>
+
+{% endblock %}

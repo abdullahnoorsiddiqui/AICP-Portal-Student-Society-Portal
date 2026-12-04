@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="tl_rank" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#BFD9D6" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#12343B" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <polygon points="64,16 100,44 86,98 42,98 28,44" fill="#12343B" stroke="#B7791F" stroke-width="2.5"/><polygon points="64,16 100,44 64,58 28,44" fill="#2E6B73"/><polygon points="64,58 86,98 42,98" fill="#B7791F" fill-opacity="0.85"/>
+</svg>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>📝 Volunteer registration</h1>
+<p class="muted">Pick an upcoming event and tell us how you'd like to help. A faculty member reviews your request first, and the chairperson makes the final decision.</p>
+<br>
+
+{% if events %}
+<form class="card" method="post" action="/volunteer">
+    <p class="muted">Applying as <strong style="color: var(--gold-light);">{{ current_user.name }}</strong> ({{ current_user.id }})</p>
+    <br>
+
+    <label>Event</label>
+    <select name="event_id" required>
+        {% for event_id, title, date in events %}
+            <option value="{{ event_id }}">{{ title }} · {{ date.strftime('%d %b %Y') }}</option>
+        {% endfor %}
+    </select>
+
+    <label>What would you like to do?</label>
+    <input type="text" name="task" placeholder="e.g. Registration desk" required>
+
+    <button class="btn" type="submit">Register</button>
+</form>
+{% else %}
+<div class="card"><p class="muted">There are no upcoming events to volunteer for right now.</p></div>
+{% endif %}
+
+<h2>Your requests</h2>
+<table>
+    <tr><th>Event</th><th>Task</th><th>Status</th><th>Requested</th></tr>
+    {% for title, task, status, requested in my_requests %}
+    <tr>
+        <td>{{ title }}</td>
+        <td>{{ task }}</td>
+        <td>
+            <span class="badge {{ status }}">
+                {% if status == 'referred' %}With chairperson{% else %}{{ status|capitalize }}{% endif %}
+            </span>
+        </td>
+        <td>{{ requested.strftime('%d %b, %I:%M %p') }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="muted">No requests yet.</td></tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

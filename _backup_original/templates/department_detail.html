@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+
+<p><a href="/departments">← All departments</a></p>
+<br>
+<section class="hero">
+    <h1>{{ dept[1] }}</h1>
+    <p>{{ dept[2] }}</p>
+</section>
+
+<h2>Roles</h2>
+<table>
+    <tr><th>Role</th><th>People</th></tr>
+    {% for role_name, count in roles %}
+    <tr><td>{{ role_name }}</td><td>{{ count }}</td></tr>
+    {% endfor %}
+</table>
+
+<h2>Members</h2>
+<table>
+    <tr><th>Name</th><th>Role</th><th>Roll no</th></tr>
+    {% for name, role_name, roll_no in people %}
+    <tr><td>{{ name }}</td><td>{{ role_name }}</td><td>{{ roll_no }}</td></tr>
+    {% else %}
+    <tr><td colspan="3" class="muted">No members yet.</td></tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

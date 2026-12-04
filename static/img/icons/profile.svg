@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="tl_profile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#BFD9D6" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#12343B" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <rect x="20" y="32" width="88" height="64" rx="6" fill="#12343B" stroke="#2E6B73" stroke-width="2"/><circle cx="46" cy="58" r="11" fill="#BFD9D6"/><path d="M32 82 C32 72 60 72 60 82" fill="#2E6B73"/><line x1="68" y1="52" x2="94" y2="52" stroke="#B7791F" stroke-width="4"/><line x1="68" y1="66" x2="90" y2="66" stroke="#F6F4EE" stroke-width="3"/>
+</svg>

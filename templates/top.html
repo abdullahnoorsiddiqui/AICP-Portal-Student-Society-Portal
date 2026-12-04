@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block page_id %}top{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <h1 data-split="lines" style="display:flex;align-items:center;gap:12px;">
+        <span class="illo" tabindex="0" aria-hidden="true">
+            <span class="illo-shadow"></span>
+            <img src="{{ url_for('static', filename='img/icons/leaderboard.svg') }}" alt="" width="44" height="44">
+            <svg class="illo-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="25"></circle></svg>
+        </span>
+        Top Contributors
+    </h1>
+    <p>Members ranked by their cumulative contribution rating across all events attended.</p>
+</div>
+
+{% for name, total, count, avg in leaders %}
+<div class="card" data-podium-rank="{{ loop.index }}">
+    <div class="row" style="align-items: center; gap: 20px; flex-wrap: nowrap;">
+        <div style="flex: 0 0 auto;">
+            {% if loop.index == 1 %}
+                <span class="rank-badge rank-1" aria-label="Rank 1">1</span>
+            {% elif loop.index == 2 %}
+                <span class="rank-badge rank-2" aria-label="Rank 2">2</span>
+            {% elif loop.index == 3 %}
+                <span class="rank-badge rank-3" aria-label="Rank 3">3</span>
+            {% else %}
+                <span class="rank-badge rank-other" aria-label="Rank {{ loop.index }}">#{{ loop.index }}</span>
+            {% endif %}
+        </div>
+        <div style="flex: 1; min-width: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+                <h3 style="font-size: 1rem; margin-bottom: 2px;" data-scramble="{{ name }}">{{ name }}</h3>
+                <span class="badge gold hud-mono"><span data-count="{{ total }}">{{ total }}</span> pts</span>
+            </div>
+            <small class="muted">{{ count }} event{% if count != 1 %}s{% endif %} &middot; average rating {{ avg }}</small>
+            <div class="bar" style="margin-top: 10px;" aria-hidden="true">
+                <div style="width: {{ (total / best * 100)|round|int }}%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 40px; color: var(--text-muted);">
+    <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24" style="display: block; margin: 0 auto 10px; opacity: 0.4;" aria-hidden="true">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+    </svg>
+    <p>No contribution ratings have been recorded yet.</p>
+</div>
+{% endfor %}
+
+{% endblock %}

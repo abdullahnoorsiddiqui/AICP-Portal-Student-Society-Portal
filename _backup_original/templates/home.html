@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+    <h1>AICP Society Portal</h1>
+    <p>Announcements, events and everything about our society in one place.</p>
+</section>
+
+<div class="grid three">
+    <div class="card stat"><span class="number">{{ stats.members }}</span><span>Members</span></div>
+    <div class="card stat"><span class="number">{{ stats.events }}</span><span>Upcoming events</span></div>
+    <div class="card stat"><span class="number">{{ stats.departments }}</span><span>Departments</span></div>
+</div>
+
+<h2>📢 Announcements</h2>
+{% for title, message, posted_at, name in announcements %}
+    <div class="card">
+        <h3>{{ title }}</h3>
+        <p>{{ message }}</p>
+        <small class="muted">{{ posted_at.strftime('%d %b %Y, %I:%M %p') }} · {{ name }}</small>
+    </div>
+{% else %}
+    <p class="muted">No announcements yet.</p>
+{% endfor %}
+
+{% endblock %}

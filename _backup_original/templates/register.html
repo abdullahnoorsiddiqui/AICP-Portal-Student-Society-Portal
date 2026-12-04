@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="max-width: 760px; margin: 20px auto;">
+    <h1 style="text-align: center;">📝 Join the society</h1>
+    <p class="muted" style="text-align: center; margin-bottom: 24px;">
+        Tell us a little about yourself. A faculty member or the chairperson will review your request.
+        Once it is approved you can log in with the roll number and password you choose below.
+    </p>
+
+    <form class="card" method="post" action="/register">
+        <h3>About you</h3>
+        <div class="row">
+            <div><label>Full name *</label><input type="text" name="name" maxlength="100" value="{{ form.get('name', '') }}" required></div>
+            <div><label>Roll number *</label><input type="text" name="roll_no" maxlength="20" placeholder="e.g. 25F-BSAI-105" value="{{ form.get('roll_no', '') }}" required></div>
+        </div>
+        <div class="row">
+            <div><label>Email *</label><input type="email" name="email" maxlength="100" value="{{ form.get('email', '') }}" required></div>
+            <div><label>Phone (optional)</label><input type="text" name="phone" maxlength="15" placeholder="03XXXXXXXXX" value="{{ form.get('phone', '') }}"></div>
+        </div>
+        <div class="row">
+            <div><label>Batch *</label><input type="text" name="batch" maxlength="20" placeholder="e.g. 2025 / 25F" value="{{ form.get('batch', '') }}" required></div>
+            <div><label>Field of study *</label><input type="text" name="program" maxlength="60" placeholder="e.g. BS Artificial Intelligence" value="{{ form.get('program', '') }}" required></div>
+        </div>
+
+        <br>
+        <h3>Your interests</h3>
+        <label>Department you would like to join</label>
+        <select name="department_id">
+            <option value="">No preference</option>
+            {% for dept_id, name in departments %}
+                <option value="{{ dept_id }}" {% if form.get('department_id', '') == dept_id|string %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+
+        <label>What are you interested in? *</label>
+        <input type="text" name="interests" maxlength="255" placeholder="e.g. machine learning, graphic design, event management" value="{{ form.get('interests', '') }}" required>
+
+        <label>Why do you want to join, and how can you contribute? *</label>
+        <textarea name="contribution" rows="6" maxlength="1500" placeholder="Tell us your skills, past experience and what you would like to do for the society." required>{{ form.get('contribution', '') }}</textarea>
+
+        <br>
+        <h3>Your login</h3>
+        <div class="row">
+            <div><label>Password * (at least 6 characters)</label><input type="password" name="password" minlength="6" autocomplete="new-password" required></div>
+            <div><label>Confirm password *</label><input type="password" name="confirm" minlength="6" autocomplete="new-password" required></div>
+        </div>
+
+        <button class="btn" type="submit" style="width: 100%;">Send request</button>
+    </form>
+
+    <p class="muted" style="text-align: center;">Already a member? <a href="/login">Log in</a></p>
+</div>
+
+{% endblock %}

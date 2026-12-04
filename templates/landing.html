@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block page_id %}landing{% endblock %}
+{% block content %}
+
+<div class="journey-progress-rail" id="journeyProgressRail" aria-hidden="true">
+    <div class="journey-progress-fill"></div>
+</div>
+
+<div id="journey-track" class="journey-track">
+    <div id="stage">
+
+        <!-- CHAPTER 01: THE CAMPUS (HERO) -->
+        <section class="chapter-overlay is-active" id="chapter-1" aria-label="The Campus">
+            <div class="chapter-inner" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;">
+                <div>
+                    <span class="diorama-eyebrow" data-scramble="01 // THE CAMPUS · DUET KARACHI">01 // THE CAMPUS · DUET KARACHI</span>
+                    <h1 class="diorama-h1" data-split="lines">WHERE INTELLIGENCE MEETS COMMUNITY.</h1>
+                    <p class="diorama-sub" data-split="lines">
+                        Artificial Intelligence Community of Pakistan, DUET region. Students, faculty and ideas in one place.
+                    </p>
+                    <div class="hero-actions" style="margin-top: 24px;">
+                        {% if current_user %}
+                            <a class="btn gold" href="/home" data-magnetic data-cursor="ENTER">Go to the portal</a>
+                        {% else %}
+                            <a class="btn gold" href="/register" data-magnetic data-cursor="JOIN">Join the society</a>
+                            <a class="btn ghost" href="/login" data-cursor="OPEN" style="background: rgba(255,255,255,0.92); color: #14243A; border-color: rgba(20,36,58,0.22);">Portal login</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="vertical-edge-label" aria-hidden="true">DUET REGION · KARACHI</div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 02: DEPARTMENTS -->
+        <section class="chapter-overlay" id="chapter-2" aria-label="Departments">
+            <div class="chapter-inner">
+                <span class="diorama-eyebrow" data-scramble="02 // DEPARTMENTS">02 // DEPARTMENTS</span>
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+                    <h2 class="diorama-h1" style="font-size: clamp(1.7rem, 3.2vw, 2.75rem); max-width: 20ch; margin: 0;">
+                        ONE SOCIETY. EVERY DEPARTMENT.
+                    </h2>
+                    <div style="display: flex; gap: 24px; font-family: var(--font-mono); font-size: 0.78rem; color: #14243A; background: rgba(255,255,255,0.9); padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(20,36,58,0.12);">
+                        <span><strong style="color: #8A5A12;" data-count="{{ stats.members }}">{{ stats.members }}</strong> MEMBERS</span>
+                        <span><strong style="color: #8A5A12;" data-count="{{ stats.departments }}">{{ stats.departments }}</strong> DEPARTMENTS</span>
+                    </div>
+                </div>
+
+                <div class="ch2-grid">
+                    <a href="/departments" class="ch2-main-card" data-cursor="VIEW →">
+                        <img src="{{ url_for('static', filename='duet_campus.jpg') }}" alt="Dawood University of Engineering & Technology Daytime Campus">
+                        <div class="ch2-main-caption" style="background: linear-gradient(to top, rgba(20, 36, 58, 0.92), transparent);">
+                            <span class="diorama-eyebrow" style="margin-bottom: 4px; color: #B99A5B;">FACULTY OF INFORMATION &amp; COMPUTING SCIENCES</span>
+                            <h3 style="color: #FFFFFF; margin: 0; font-size: 1.15rem;">Explore Active Departments</h3>
+                        </div>
+                    </a>
+                    <div class="ch2-side-stack">
+                        <div class="ch2-side-card glass-panel">
+                            <span class="diorama-eyebrow">TECHNICAL &amp; AI LABS</span>
+                            <div>
+                                <h3 style="color: #14243A; font-size: 1.05rem;">Hands-on Engineering</h3>
+                                <p style="color: #475569; font-size: 0.85rem; margin-top: 6px;">
+                                    Python foundations, machine learning pipelines, and applied generative AI workshops.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="ch2-side-card glass-panel">
+                            <span class="diorama-eyebrow">CAMPUS ARCHIVE</span>
+                            <div>
+                                <h3 style="color: #14243A; font-size: 1.05rem;">Verified Records</h3>
+                                <p style="color: #475569; font-size: 0.85rem; margin-top: 6px;">
+                                    Attendance, contribution ratings, and faculty-approved member achievements.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 03: EVENTS & LECTURE HALLS -->
+        <section class="chapter-overlay" id="chapter-3" aria-label="Events">
+            <div class="chapter-inner">
+                <span class="diorama-eyebrow" data-scramble="03 // EVENTS &amp; LECTURE HALLS">03 // EVENTS &amp; LECTURE HALLS</span>
+                <h2 class="diorama-h1" data-pixel style="font-size: clamp(1.7rem, 3.3vw, 2.85rem); max-width: 24ch; margin: 0;">
+                    THREE PILLARS. ONE LECTURE HALL.
+                </h2>
+
+                <div class="ch3-cards-row">
+                    <article class="ch3-event-card glass-panel" data-tilt>
+                        <span class="diorama-eyebrow">01 · WORKSHOPS</span>
+                        <div>
+                            <h3 style="color: #14243A; font-size: 1.1rem;">Code &amp; Model Execution</h3>
+                            <p style="color: #475569; font-size: 0.86rem; margin-top: 8px;">
+                                Practical classroom sessions focused on real-world system architecture and applied AI.
+                            </p>
+                        </div>
+                    </article>
+                    <article class="ch3-event-card glass-panel" data-tilt>
+                        <span class="diorama-eyebrow">02 · SESSIONS</span>
+                        <div>
+                            <h3 style="color: #14243A; font-size: 1.1rem;">Industry Guest Talks</h3>
+                            <p style="color: #475569; font-size: 0.86rem; margin-top: 8px;">
+                                Engineers and academic researchers share production insights and roadmaps.
+                            </p>
+                        </div>
+                    </article>
+                    <article class="ch3-event-card glass-panel" data-tilt>
+                        <span class="diorama-eyebrow">03 · UPCOMING ({{ stats.events }})</span>
+                        <div>
+                            <h3 style="color: #14243A; font-size: 1.1rem;">Campus Calendar</h3>
+                            <p style="color: #475569; font-size: 0.86rem; margin-top: 8px;">
+                                Browse approved seminars, volunteer openings, and contributor rankings.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 04: JOIN (OPEN DOORS) -->
+        <section class="chapter-overlay" id="chapter-4" aria-label="Open Doors Join">
+            <div class="chapter-inner">
+                <div class="ch4-layout">
+                    <div class="glass-panel" style="max-width: 540px; padding: 30px;">
+                        <span class="diorama-eyebrow" data-scramble="04 // OPEN DOORS">04 // OPEN DOORS</span>
+                        <h2 class="diorama-h1" data-pixel style="font-size: clamp(1.7rem, 3.2vw, 2.75rem); margin: 0;">
+                            STEP INTO THE CHAPTER.
+                        </h2>
+                        <p style="color: #334155; font-size: 0.96rem; line-height: 1.6; margin-top: 12px;">
+                            Submit your student membership application to join the AICP DUET Student Chapter. Applications are reviewed by faculty directors and the chairperson.
+                        </p>
+                        <div class="afterglow-btn-wrap">
+                            <svg class="afterglow-ring" viewBox="0 0 220 64" aria-hidden="true">
+                                <rect x="2" y="2" width="216" height="60" rx="4" fill="none" stroke="#B99A5B" stroke-width="1.5" stroke-dasharray="600" stroke-dashoffset="600"></rect>
+                            </svg>
+                            {% if current_user %}
+                                <a class="btn gold" href="/home" data-magnetic data-cursor="ENTER">OPEN PORTAL</a>
+                            {% else %}
+                                <a class="btn gold" href="/register" data-magnetic data-cursor="JOIN">REGISTER NOW</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="vertical-edge-label" aria-hidden="true" style="font-size: 0.85rem; color: #14243A;">OPEN DOORS</div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+{% endblock %}

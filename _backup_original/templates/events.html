@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>📅 Events</h1>
+
+<h2>Upcoming</h2>
+{% for title, description, date, venue, fee, dept in upcoming %}
+<div class="card">
+    <div class="row">
+        <div>
+            <h3>{{ title }}</h3>
+            <p>{{ description }}</p>
+            <small class="muted">
+                📅 {{ date.strftime('%d %b %Y, %I:%M %p') }} · 📍 {{ venue }}
+                {% if dept %} · Organised by {{ dept }}{% endif %}
+            </small>
+        </div>
+        <div style="flex: 0 0 auto; text-align: right;">
+            {% if fee == 0 %}
+                <span class="badge approved">Free</span>
+            {% else %}
+                <span class="badge">Rs {{ '{:,.0f}'.format(fee) }}</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<p class="muted">No upcoming events right now.</p>
+{% endfor %}
+
+<h2>Past events</h2>
+<table>
+    <tr><th>Event</th><th>Date</th><th>Venue</th><th>Fee</th></tr>
+    {% for title, description, date, venue, fee, dept in past %}
+    <tr>
+        <td>{{ title }}</td>
+        <td>{{ date.strftime('%d %b %Y') }}</td>
+        <td>{{ venue }}</td>
+        <td>{{ 'Free' if fee == 0 else 'Rs ' ~ '{:,.0f}'.format(fee) }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="muted">No past events yet.</td></tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

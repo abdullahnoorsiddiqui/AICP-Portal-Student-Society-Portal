@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block page_id %}events{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <h1 data-split="lines">Events</h1>
+    <p>All society events — upcoming and past. Approved events are displayed here.</p>
+</div>
+
+<h2>
+    <span class="illo" tabindex="0" aria-hidden="true">
+        <span class="illo-shadow"></span>
+        <img src="{{ url_for('static', filename='img/icons/events.svg') }}" alt="" width="44" height="44">
+        <svg class="illo-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="25"></circle></svg>
+    </span>
+    Upcoming Events
+</h2>
+
+<div class="events-list-wrap">
+    {% if upcoming %}
+    <div class="events-timeline-line" aria-hidden="true"></div>
+    {% endif %}
+{% for title, description, date, venue, fee, dept in upcoming %}
+<div class="card event-card-item">
+    {% if loop.first %}
+        <span class="event-node-ring" aria-hidden="true"></span>
+    {% endif %}
+    <span class="event-node-dot {{ 'is-next' if loop.first }}" aria-hidden="true"></span>
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 0;">
+            <h3 style="font-size: 1.15rem; margin-bottom: 6px;">{{ title }}</h3>
+            {% if description %}
+                <p style="margin-bottom: 12px; color: var(--text-secondary);">{{ description }}</p>
+            {% endif %}
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.85rem; color: var(--text-muted);">
+                <span style="display: inline-flex; align-items: center; gap: 5px;">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    {{ date.strftime('%d %b %Y, %I:%M %p') }}
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 5px;">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    {{ venue }}
+                </span>
+                {% if dept %}
+                <span style="display: inline-flex; align-items: center; gap: 5px;">
+                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                    {{ dept }}
+                </span>
+                {% endif %}
+            </div>
+        </div>
+        <div style="flex-shrink: 0;">
+            {% if fee == 0 %}
+                <span class="badge approved">Free</span>
+            {% else %}
+                <span class="badge">Rs {{ '{:,.0f}'.format(fee) }}</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 40px; color: var(--text-muted);">
+    <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24" style="display: block; margin: 0 auto 10px; opacity: 0.4;" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+    </svg>
+    <p>No upcoming events at this time. Check back soon.</p>
+</div>
+{% endfor %}
+</div>
+
+<h2 style="margin-top: 36px;">
+    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+    </svg>
+    Past Events
+</h2>
+
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Date</th>
+                <th>Venue</th>
+                <th>Fee</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for title, description, date, venue, fee, dept in past %}
+            <tr>
+                <td style="font-weight: 500;">{{ title }}</td>
+                <td>{{ date.strftime('%d %b %Y') }}</td>
+                <td>{{ venue }}</td>
+                <td>{{ 'Free' if fee == 0 else 'Rs ' ~ '{:,.0f}'.format(fee) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="muted" style="text-align: center; padding: 24px;">No past events on record.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
